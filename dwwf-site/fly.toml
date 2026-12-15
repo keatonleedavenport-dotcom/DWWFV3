@@ -1,0 +1,34 @@
+# Fly.io settings for DWWF Scorecard-Mania!
+# Change the app name below to something unique (it becomes <name>.fly.dev).
+app = "dwwf-scorecard-mania"
+primary_region = "ord"   # Chicago
+
+[build]
+
+[env]
+  DATA_DIR = "/data"
+  PORT = "8000"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"     # keep it running so there is no wake-up delay
+  auto_start_machines = true
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+# The database lives on this volume. Create it first:
+#   fly volumes create dwwf_data --region ord --size 1
+[mounts]
+  source = "dwwf_data"
+  destination = "/data"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "256mb"

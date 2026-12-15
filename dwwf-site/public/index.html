@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DWWF: Scorecard-Mania!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Staatliches&display=swap">
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#1c1b1a;--mute:#6b6560;--line:#e2ddd6;--acc:#c8281e;--acc-ink:#fff;--ok:#1f7a3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141312;--card:#1e1d1b;--ink:#f2efeb;--mute:#a39d95;--line:#33302c;--acc:#e0453a;--ok:#4cc277}}
+:root[data-theme="dark"]{--bg:#141312;--card:#1e1d1b;--ink:#f2efeb;--mute:#a39d95;--line:#33302c;--acc:#e0453a;--ok:#4cc277}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font:400 38px/1.1 Staatliches,Impact,"Arial Narrow Bold",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0}
+h1 span{color:var(--acc)}
+#banner{display:block;max-width:100%;max-height:220px;object-fit:contain;margin:0 auto 14px;border-radius:12px}
+.sub{color:var(--mute);margin:4px 0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px}
+button.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:none;color:var(--mute);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px var(--acc)}
+.ev{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h3{margin:0 0 10px;font-size:17px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.opt{text-align:left;display:flex;gap:8px}.opt .n{margin-left:auto}
+.opt[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.opt[aria-pressed=true]::before,.chip[aria-pressed=true]::before{content:"\2713\00a0"}
+.opt[aria-pressed=true] .n{color:inherit;opacity:.85}
+.opt.win[aria-pressed=true],.chip.win[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.win{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt:disabled{cursor:default;opacity:.85}
+.n{color:var(--mute);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;color:var(--mute);margin-top:8px}
+.tag b{color:var(--ok)}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.bonus{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}.bonus .l{font-size:12px;color:var(--mute);width:100%;margin-top:4px}.chip{padding:6px 12px;font-size:14px;border-radius:999px}.chip.win{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.chip:disabled{cursor:default;opacity:.85}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.me td{font-weight:700}
+.msg{color:var(--mute);padding:24px 0;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90vw}
+.hf{display:grid;gap:8px;margin-bottom:16px}
+.hf .row input{flex:1 1 140px}
+[hidden]{display:none!important}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:6px}
+#hostbar{margin-top:36px;justify-content:center}
+</style>
+</head>
+<body>
+<main>
+  <img id="banner" alt="" hidden>
+  <h1>DWWF: <span>Scorecard-Mania!</span></h1>
+  <p class="sub">This One's For All the Marbles</p>
+  <div class="row">
+    <label for="name" class="n">Your name</label>
+    <input type="text" id="name" maxlength="30" placeholder="e.g. Big Dave" autocomplete="off">
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-picks" aria-selected="true">Picks</button>
+    <button role="tab" id="t-board" aria-selected="false">Leaderboard</button>
+    <button role="tab" id="t-arch" aria-selected="false">Archive</button>
+    <button role="tab" id="t-host" aria-selected="false" hidden>Host</button>
+  </div>
+  <div id="status" class="msg">Loading…</div>
+  <section id="v-picks"></section>
+  <section id="v-board" hidden></section>
+  <section id="v-arch" hidden></section>
+  <section id="v-host" hidden>
+    <div class="card hf" id="h-img" hidden><div class="n">Header image</div><div class="row"><input type="file" id="h-file" accept="image/png,image/jpeg,image/gif,image/webp"><button id="h-rm">Remove</button></div></div>
+    <div class="card hf">
+      <input type="text" id="h-ev" placeholder="Event (e.g. WrestleMania)" maxlength="60">
+      <input type="text" id="h-title" placeholder="Match (e.g. Title match, Tag Team match, Trios match)" maxlength="80">
+      <input type="text" id="h-opts" placeholder="Competitors, comma separated. Tag teams: Team A (Wrestler 1 & Wrestler 2), Team B (Wrestler 3 & Wrestler 4). Trios: three names per team, separated by &" maxlength="200">
+      <div class="row"><button class="p" id="h-add">Add match</button></div>
+    </div>
+    <div id="h-list"></div>
+  </section>
+  <div id="hostbar" class="row">
+    <button id="hl-open" class="link">Host login</button>
+    <form id="hl-form" class="row" hidden>
+      <input type="password" id="hl-pw" placeholder="Host password" autocomplete="current-password" aria-label="Host password">
+      <button class="p">Sign in</button>
+    </form>
+    <button id="hl-out" class="link" hidden>Log out</button>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x.startsWith('aria-')){if(v!=null)e.setAttribute(x,String(v))}else if(v!==false&&v!=null)e.setAttribute(x,v===true?'':v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
+const slug=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+let archive=[],drafts={},db=null,isHost=false,matches=[],picks=[],me='',loaded={m:false,p:false},tab='picks',armed=null;
+try{me=localStorage.getItem('wp-name')||''}catch(e){}
+$('#name').value=me;
+$('#name').addEventListener('input',e=>{me=e.target.value.trim();try{localStorage.setItem('wp-name',me)}catch(x){}render()});
+
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+
+function showTab(t){tab=t;for(const k of['picks','board','arch','host']){$('#v-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t)}render()}
+for(const k of['picks','board','arch','host'])$('#t-'+k).addEventListener('click',()=>showTab(k));
+
+const WIN=2;
+const isTrios=m=>/\btrios\b/i.test(m.title||'');
+const isTag=m=>/\b(tag|trios)\b/i.test(m.title||'');
+const winPts=m=>WIN;
+const isLadder=m=>/\bladder\b/i.test(m.title||'');
+const parseTeam=o=>{const x=o.match(/^(.+?)\s*(?:\(([^)]+)\)|:\s*(.+))$/);return{name:o,members:x?(x[2]||x[3]).split(/\s*(?:&|\/|\+|\band\b)\s*/i).map(s=>s.trim()).filter(Boolean):[]}};
+const tagOpts=(m,w)=>{const T=(m.options||[]).map(parseTeam).filter(t=>t.members.length);const win=isTrios(m)?null:T.find(t=>t.name===w);return{makes:win?win.members:T.flatMap(t=>t.members),takes:win?T.filter(t=>t!==win).flatMap(t=>t.members):T.flatMap(t=>t.members)}};
+const FALLS=[['pin','Pin'],['submission','Submission'],['dq','DQ']],INTF=[[true,'Yes'],[false,'No']];
+const pickMap=()=>{const m={};for(const p of picks)(m[p.matchId]??=[]).push(p);return m};
+
+async function choose(m,patch){
+  if(!me){toast('Enter your name first');$('#name').focus();return}
+  if(m.locked||m.winner){toast('Picks are closed for this match');return}
+  const cur=picks.find(p=>p.matchId===m.id&&slug(p.name)===slug(me))||{};
+  if(patch.choice!==undefined&&cur.choice&&patch.choice!==cur.choice&&isTag(m)&&!isTrios(m))patch={...patch,makes:null,takes:null};
+  try{await db.doc('picks/'+m.id+'_'+slug(me)).set({...cur,matchId:m.id,name:me,...patch})}catch(e){toast('Could not save your pick')}
+}
+
+function renderPicks(){
+  const root=$('#v-picks');root.replaceChildren();
+  if(!matches.length){root.append(h('div',{class:'msg'},'No matches yet. The host will add them soon.'));return}
+  root.append(h('div',{class:'tag',style:'margin:0 0 4px'},'Your selections are highlighted and save automatically. You can change them until picks lock.'));const pm=pickMap(),mine=slug(me);let ev=null;
+  for(const m of matches){
+    if(m.event!==ev){ev=m.event;root.append(h('div',{class:'ev'},ev||'Matches'))}
+    const ps=pm[m.id]||[],my=mine&&ps.find(p=>slug(p.name)===mine),closed=m.locked||m.winner;
+    const opts=h('div',{class:'opts'},(m.options||[]).map(o=>{
+      const c=ps.filter(p=>p.choice===o).length,isW=m.winner===o;
+      return h('button',{class:'opt'+(isW?' win':''),'aria-pressed':my?my.choice===o:false,disabled:!!closed,onclick:()=>choose(m,{choice:o})},h('span',{},o),h('span',{class:'n'},closed||my?String(c):''))
+    }));
+    const note=m.winner?h('div',{class:'tag'},'Winner: ',h('b',{},m.winner),' · '+winPts(m)+' pt'+(winPts(m)>1?'s':'')+(m.fall?' · by '+m.fall:'')+(typeof m.interference==='boolean'?' · interference: '+(m.interference?'yes':'no'):'')+(typeof m.blood==='boolean'?' · blood: '+(m.blood?'yes':'no'):'')+(typeof m.table==='boolean'?' · table break: '+(m.table?'yes':'no'):'')+(m.makes?' · makes the fall: '+m.makes:'')+(m.takes?' · takes the fall: '+m.takes:'')):m.locked?h('div',{class:'tag'},'Picks locked'):h('div',{class:'tag'},winPts(m)+' pt'+(winPts(m)>1?'s':'')+' for the winner · '+ps.length+' pick'+(ps.length===1?'':'s'));
+    const to=isTag(m)?tagOpts(m,my?my.choice:null):null,tg=[];
+    if(to&&to.makes.length)tg.push(h('div',{class:'l'},'Makes the fall: who scores the pin (bonus, 1 pt)'),...to.makes.map(v=>h('button',{class:'chip'+(m.makes===v?' win':''),'aria-pressed':my?my.makes===v:false,disabled:!!closed,onclick:()=>choose(m,{makes:v})},v)),h('div',{class:'l'},'Takes the fall: who gets pinned (bonus, 1 pt)'),...to.takes.map(v=>h('button',{class:'chip'+(m.takes===v?' win':''),'aria-pressed':my?my.takes===v:false,disabled:!!closed,onclick:()=>choose(m,{takes:v})},v)));
+    if(isLadder(m))tg.push(h('div',{class:'l'},'Table break? (bonus, 1 pt)'),...INTF.map(([v,l])=>h('button',{class:'chip'+(m.table===v?' win':''),'aria-pressed':my?my.table===v:false,disabled:!!closed,onclick:()=>choose(m,{table:v})},l)));
+    const bonus=h('div',{class:'bonus'},
+      isLadder(m)?h('div',{class:'l'},'Blood? (bonus, 1 pt)'):h('div',{class:'l'},'Fall type (bonus, 1 pt)'),
+      isLadder(m)?INTF.map(([v,l])=>h('button',{class:'chip'+(m.blood===v?' win':''),'aria-pressed':my?my.blood===v:false,disabled:!!closed,onclick:()=>choose(m,{blood:v})},l)):FALLS.map(([v,l])=>h('button',{class:'chip'+(m.fall===v?' win':''),'aria-pressed':my?my.fall===v:false,disabled:!!closed,onclick:()=>choose(m,{fall:v})},l)),
+      h('div',{class:'l'},'Outside interference? (bonus, 1 pt)'),
+      INTF.map(([v,l])=>h('button',{class:'chip'+(m.interference===v?' win':''),'aria-pressed':my?my.interference===v:false,disabled:!!closed,onclick:()=>choose(m,{interference:v})},l)));
+    bonus.append(...tg);root.append(h('div',{class:'card'},h('h3',{},m.title),opts,bonus,note));
+  }
+}
+
+function renderBoard(){
+  const root=$('#v-board');root.replaceChildren();
+  const stats={},done=matches.filter(m=>m.winner);
+  for(const p of picks.filter(p=>matches.some(m=>m.id===p.matchId))){const k=slug(p.name);if(!k)continue;const s=stats[k]??={name:p.name,pts:0,hit:0,bonus:0,n:0};s.name=p.name;s.n++;
+    const m=done.find(x=>x.id===p.matchId);if(m){if(p.choice===m.winner){s.pts+=winPts(m);s.hit++}if(m.fall&&p.fall===m.fall){s.pts++;s.bonus++}if(typeof m.interference==='boolean'&&p.interference===m.interference){s.pts++;s.bonus++}if(m.makes&&p.makes===m.makes){s.pts++;s.bonus++}if(m.takes&&p.takes===m.takes){s.pts++;s.bonus++}if(typeof m.blood==='boolean'&&p.blood===m.blood){s.pts++;s.bonus++}if(typeof m.table==='boolean'&&p.table===m.table){s.pts++;s.bonus++}}}
+  const rows=Object.entries(stats).sort((a,b)=>b[1].pts-a[1].pts||b[1].hit-a[1].hit||a[1].name.localeCompare(b[1].name));
+  if(!rows.length){root.append(h('div',{class:'msg'},'No picks yet.'));return}
+  const t=h('table',{},h('thead',{},h('tr',{},h('th',{},'#'),h('th',{},'Player'),h('th',{class:'r'},'Winners'),h('th',{class:'r'},'Bonus'),h('th',{class:'r'},'Points'))));
+  const b=h('tbody');let rank=0,last=null;
+  rows.forEach(([k,s],i)=>{const key=s.pts+'/'+s.hit;if(key!==last){rank=i+1;last=key}
+    b.append(h('tr',{class:k===slug(me)?'me':''},h('td',{},String(rank)),h('td',{},s.name),h('td',{class:'r'},s.hit+'/'+done.length),h('td',{class:'r'},String(s.bonus)),h('td',{class:'r'},String(s.pts))))});
+  t.append(b);root.append(h('div',{class:'card'},t));
+}
+
+function renderHost(){
+  const root=$('#h-list');root.replaceChildren();
+  let hev;for(const m of matches){
+    if(m.event!==hev){hev=m.event;const ev=m.event||'';const all=matches.filter(x=>(x.event||'')===ev).every(x=>x.winner);root.append(h('div',{class:'row',style:'justify-content:space-between;margin:16px 0 8px'},h('div',{class:'ev',style:'margin:0'},ev||'Matches'),h('button',{class:all?'p':'',onclick:()=>archiveEvent(ev)},armed==='arch:'+ev?'Tap again to archive':'Archive event')))}
+    const fin=!!m.winner;const d=drafts[m.id]??={winner:m.winner||null,fall:m.fall||null,interference:typeof m.interference==='boolean'?m.interference:null,makes:m.makes||null,takes:m.takes||null,blood:typeof m.blood==='boolean'?m.blood:null,table:typeof m.table==='boolean'?m.table:null};
+    const tog=(k,v)=>()=>{if(fin)return;d[k]=d[k]===v?null:v;if(k==='winner'&&!isTrios(m)){d.makes=null;d.takes=null}renderHost()};
+    const wins=h('div',{class:'row'},(m.options||[]).map(o=>h('button',{class:d.winner===o?'p':'',disabled:fin,onclick:tog('winner',o)},o)));
+    const fl=h('div',{class:'row'},isLadder(m)?INTF.map(([v,l])=>h('button',{class:d.blood===v?'p':'',disabled:fin,onclick:tog('blood',v)},l)):FALLS.map(([v,l])=>h('button',{class:d.fall===v?'p':'',disabled:fin,onclick:tog('fall',v)},l)));
+    const it=h('div',{class:'row'},INTF.map(([v,l])=>h('button',{class:d.interference===v?'p':'',disabled:fin,onclick:tog('interference',v)},l)));
+    const tgo=isTag(m)?tagOpts(m,d.winner):null,tgh=[];
+    if(tgo&&tgo.makes.length)tgh.push(h('div',{class:'tag',style:'margin:10px 0 6px'},'Makes the fall (scores the pin):'),h('div',{class:'row'},tgo.makes.map(v=>h('button',{class:d.makes===v?'p':'',disabled:fin,onclick:tog('makes',v)},v))),h('div',{class:'tag',style:'margin:10px 0 6px'},'Takes the fall (gets pinned):'),h('div',{class:'row'},tgo.takes.map(v=>h('button',{class:d.takes===v?'p':'',disabled:fin,onclick:tog('takes',v)},v))));
+    if(isLadder(m))tgh.push(h('div',{class:'tag',style:'margin:10px 0 6px'},'Table break?'),h('div',{class:'row'},INTF.map(([v,l])=>h('button',{class:d.table===v?'p':'',disabled:fin,onclick:tog('table',v)},l))));
+    const ctl=h('div',{class:'row',style:'margin-top:12px'},
+      fin?h('button',{class:'p',onclick:()=>reopen(m)},'Reopen results'):h('button',{class:'p',onclick:()=>finalize(m)},'Finalize results'),
+      h('button',{disabled:fin,onclick:()=>upd(m,{locked:!m.locked})},m.locked?'Unlock picks':'Lock picks'),
+      h('button',{onclick:()=>del(m)},armed===m.id?'Tap again to delete':'Delete'));
+    root.append(h('div',{class:'card'},h('div',{class:'n'},m.event||''),h('h3',{},m.title),h('div',{class:'tag',style:'margin:0 0 8px'},fin?'✔ Final results (used for scoring)':'Final results: choose below, then tap Finalize. Winner:'),wins,h('div',{class:'tag',style:'margin:10px 0 6px'},isLadder(m)?'Blood?':'Fall type:'),fl,h('div',{class:'tag',style:'margin:10px 0 6px'},'Outside interference:'),it,...tgh,ctl));
+  }
+}
+async function finalize(m){const d=drafts[m.id];if(!d||!d.winner){toast('Select the winner first');return}
+  try{await db.doc('matches/'+m.id).update({winner:d.winner,fall:d.fall,interference:d.interference,makes:d.makes||null,takes:d.takes||null,blood:typeof d.blood==='boolean'?d.blood:null,table:typeof d.table==='boolean'?d.table:null,locked:true});toast('Results finalized')}catch(e){toast('Could not save results')}}
+async function reopen(m){delete drafts[m.id];await upd(m,{winner:null,fall:null,interference:null,makes:null,takes:null,blood:null,table:null})}
+function scoreEvent(ms){
+  const ids=new Map(ms.map((m,i)=>[m.id,i])),pl={};
+  for(const p of picks){const i=ids.get(p.matchId);if(i===undefined)continue;const k=slug(p.name);if(!k)continue;
+    const s=pl[k]??={name:p.name,pts:0,hit:0,bonus:0,picks:ms.map(()=>null)};s.name=p.name;const m=ms[i];
+    s.picks[i]={c:p.choice??null,f:p.fall??null,i:typeof p.interference==='boolean'?p.interference:null,m:p.makes??null,t:p.takes??null,b:typeof p.blood==='boolean'?p.blood:null,tb:typeof p.table==='boolean'?p.table:null};
+    if(p.choice===m.winner){s.pts+=winPts(m);s.hit++}
+    if(m.fall&&p.fall===m.fall){s.pts++;s.bonus++}
+    if(typeof m.interference==='boolean'&&p.interference===m.interference){s.pts++;s.bonus++}
+    if(m.makes&&p.makes===m.makes){s.pts++;s.bonus++}
+    if(m.takes&&p.takes===m.takes){s.pts++;s.bonus++}
+    if(typeof m.blood==='boolean'&&p.blood===m.blood){s.pts++;s.bonus++}
+    if(typeof m.table==='boolean'&&p.table===m.table){s.pts++;s.bonus++}}
+  return Object.values(pl).sort((a,b)=>b.pts-a.pts||b.hit-a.hit||a.name.localeCompare(b.name));
+}
+async function archiveEvent(ev){
+  const ms=matches.filter(m=>(m.event||'')===ev);
+  if(!ms.length)return;
+  if(ms.some(m=>!m.winner)){toast('Finalize every match in this event first');return}
+  const key='arch:'+ev;
+  if(armed!==key){armed=key;renderHost();setTimeout(()=>{if(armed===key){armed=null;renderHost()}},3000);return}
+  armed=null;
+  try{
+    await db.collection('archive').add({event:ev||'Untitled event',archivedAt:Date.now(),matches:ms.map(m=>({title:m.title,winner:m.winner,fall:m.fall||null,interference:typeof m.interference==='boolean'?m.interference:null,makes:m.makes||null,takes:m.takes||null,blood:typeof m.blood==='boolean'?m.blood:null,table:typeof m.table==='boolean'?m.table:null})),players:scoreEvent(ms)});
+    for(const m of ms)await db.doc('matches/'+m.id).update({archived:true});
+    toast('Event archived');
+  }catch(e){toast('Could not archive the event')}
+}
+async function delArchive(a){
+  const key='adel:'+a.id;
+  if(armed!==key){armed=key;renderArchive();setTimeout(()=>{if(armed===key){armed=null;renderArchive()}},3000);return}
+  armed=null;try{await db.doc('archive/'+a.id).delete()}catch(e){toast('Could not delete')}
+}
+function renderArchive(){
+  const root=$('#v-arch');root.replaceChildren();
+  if(!archive.length){root.append(h('div',{class:'msg'},'No archived events yet.'));return}
+  for(const a of archive){
+    const dt=new Date(a.archivedAt).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+    const ms=a.matches||[],pl=a.players||[];
+    const t=h('table',{},h('thead',{},h('tr',{},h('th',{},'#'),h('th',{},'Player'),h('th',{class:'r'},'Winners'),h('th',{class:'r'},'Bonus'),h('th',{class:'r'},'Points'))));
+    const b=h('tbody');let rank=0,last=null;
+    pl.forEach((s,i)=>{const key=s.pts+'/'+s.hit;if(key!==last){rank=i+1;last=key}b.append(h('tr',{},h('td',{},String(rank)),h('td',{},s.name),h('td',{class:'r'},s.hit+'/'+ms.length),h('td',{class:'r'},String(s.bonus)),h('td',{class:'r'},String(s.pts))))});
+    t.append(b);
+    const res=h('div',{},ms.map(m=>h('div',{class:'tag'},h('b',{},m.title+': '),m.winner+(m.fall?' by '+m.fall:'')+(typeof m.blood==='boolean'?' · blood: '+(m.blood?'yes':'no'):'')+(typeof m.table==='boolean'?' · table break: '+(m.table?'yes':'no'):'')+(m.makes?' · makes the fall: '+m.makes:'')+(m.takes?' · takes the fall: '+m.takes:'')+(typeof m.interference==='boolean'?' · interference: '+(m.interference?'yes':'no'):''))));
+    const cards=pl.map(s=>h('details',{},h('summary',{},s.name+' · '+s.pts+' pts'),h('div',{class:'tag'},ms.map((m,i)=>{const p=(s.picks||[])[i];if(!p)return h('div',{},m.title+': no pick');const ok=p.c===m.winner;return h('div',{},m.title+': '+(p.c||'no winner pick')+(ok?' ✓':' ✗')+(p.f?' · '+p.f+(m.fall&&p.f===m.fall?' ✓':' ✗'):'')+(p.i!==null&&p.i!==undefined?' · interference '+(p.i?'yes':'no')+(typeof m.interference==='boolean'&&p.i===m.interference?' ✓':' ✗'):'')+(p.m?' · makes '+p.m+(m.makes&&p.m===m.makes?' ✓':' ✗'):'')+(p.t?' · takes '+p.t+(m.takes&&p.t===m.takes?' ✓':' ✗'):'')+(p.b!==null&&p.b!==undefined?' · blood '+(p.b?'yes':'no')+(typeof m.blood==='boolean'&&p.b===m.blood?' ✓':' ✗'):'')+(p.tb!==null&&p.tb!==undefined?' · table '+(p.tb?'yes':'no')+(typeof m.table==='boolean'&&p.tb===m.table?' ✓':' ✗'):''))}))));
+    const card=h('div',{class:'card'},h('h3',{},a.event),h('div',{class:'n'},dt+' · '+ms.length+' match'+(ms.length===1?'':'es')),t,h('div',{class:'ev'},'Results'),res,h('div',{class:'ev'},'Scorecards'),cards);
+    if(isHost)card.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{onclick:()=>delArchive(a)},armed==='adel:'+a.id?'Tap again to delete':'Delete archived event')));
+    root.append(card);
+  }
+}
+async function upd(m,patch){try{await db.doc('matches/'+m.id).update(patch)}catch(e){toast('Could not update')}}
+async function del(m){
+  if(armed!==m.id){armed=m.id;renderHost();setTimeout(()=>{if(armed===m.id){armed=null;renderHost()}},3000);return}
+  armed=null;try{await db.doc('matches/'+m.id).delete()}catch(e){toast('Could not delete')}
+}
+$('#h-add').addEventListener('click',async()=>{
+  const event=$('#h-ev').value.trim(),title=$('#h-title').value.trim(),options=$('#h-opts').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(!title||options.length<2){toast('Add a match name and at least two competitors');return}
+  try{await db.collection('matches').add({event,title,options:options.slice(0,8),locked:false,winner:null,order:Date.now()});$('#h-title').value='';$('#h-opts').value='';toast('Match added')}catch(e){toast('Could not add match')}
+});
+
+function render(){
+  const ready=loaded.m&&loaded.p;
+  $('#status').hidden=ready;
+  if(!ready)return;
+  if(tab==='picks')renderPicks();else if(tab==='board')renderBoard();else if(tab==='arch')renderArchive();else renderHost();
+}
+
+
+const TOKEN_KEY='dwwf-host-token';
+let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
+const api=async(method,url,body)=>{
+  const hd={};if(body!==undefined)hd['Content-Type']='application/json';if(token)hd.Authorization='Bearer '+token;
+  const r=await fetch(url,{method,headers:hd,body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store'});
+  if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
+  return r.json();
+};
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+function makeDb(){
+  const st={matches:{},picks:{},archive:{},settings:{}};
+  let ver='',ready=false,pending=0,subs=[],failed=false;
+  const cmp=(a,b)=>a<b?-1:a>b?1:0;
+  const docsOf=s=>{
+    const a=Object.keys(st[s.c]).map(id=>({id,v:st[s.c][id]}));
+    a.sort((x,y)=>{let r=s.order?cmp(x.v[s.order]??0,y.v[s.order]??0):0;if(r===0)r=cmp(x.id,y.id);return s.dir==='desc'?-r:r});
+    return a.map(o=>({id:o.id,data:()=>o.v}));
+  };
+  const fire=s=>{try{s.cb(s.id!==undefined?{exists:!!st[s.c][s.id],id:s.id,data:()=>st[s.c][s.id]}:{docs:docsOf(s)})}catch(e){console.error(e)}};
+  const fireAll=c=>subs.filter(s=>!c||s.c===c).forEach(fire);
+  async function load(){
+    if(pending>0)return;
+    try{
+      const j=await api('GET','/api/state'+(ver?'?since='+encodeURIComponent(ver):''));
+      if(pending>0)return;
+      failed=false;
+      if(!j.unchanged){for(const c of Object.keys(st))st[c]=j.data[c]||{};ver=j.version;ready=true;fireAll()}
+    }catch(e){if(!ready&&!failed){failed=true;subs.forEach(s=>s.err&&s.err(e))}}
+  }
+  async function write(c,apply,req){
+    pending++;apply();fireAll(c);
+    try{await req()}catch(e){pending--;ver='';await load();throw e}
+    pending--;ver='';await load();
+  }
+  const sub=(s,cb,err)=>{s.cb=cb;s.err=err;subs.push(s);if(ready)fire(s);return()=>{subs=subs.filter(x=>x!==s)}};
+  const q=(c,order,dir)=>({
+    orderBy:(f,d)=>q(c,f,d||'asc'),
+    onSnapshot:(cb,err)=>sub({c,order,dir},cb,err)
+  });
+  const docRef=p=>{const[c,id]=p.split('/');return{
+    onSnapshot:(cb,err)=>sub({c,id},cb,err),
+    set:d=>write(c,()=>{st[c][id]={...d}},()=>api('PUT','/api/doc/'+c+'/'+id,d)),
+    update:d=>write(c,()=>{if(st[c][id])st[c][id]={...st[c][id],...d}},()=>api('PATCH','/api/doc/'+c+'/'+id,d)),
+    delete:()=>write(c,()=>{delete st[c][id]},()=>api('DELETE','/api/doc/'+c+'/'+id))
+  }};
+  return{
+    doc:docRef,
+    collection:c=>({...q(c),add:async d=>{const id=rid();await docRef(c+'/'+id).set(d);return docRef(c+'/'+id)}}),
+    start(){load();setInterval(()=>{if(!document.hidden)load()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
+  };
+}
+function setHost(v){
+  isHost=v;$('#t-host').hidden=!v;$('#h-img').hidden=!v;
+  $('#hl-open').hidden=v;$('#hl-out').hidden=!v;if(v)$('#hl-form').hidden=true;
+  if(!v&&tab==='host')showTab('picks');else render();
+}
+async function checkAdmin(){
+  if(!token)return false;
+  try{const j=await api('GET','/api/me');if(!j.admin){token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}}return !!j.admin}catch(e){return false}
+}
+function wireHostUi(){
+  $('#hl-open').addEventListener('click',()=>{$('#hl-form').hidden=false;$('#hl-open').hidden=true;$('#hl-pw').focus()});
+  $('#hl-form').addEventListener('submit',async e=>{
+    e.preventDefault();const pw=$('#hl-pw').value;if(!pw)return;
+    try{const j=await api('POST','/api/login',{password:pw});token=j.token;try{localStorage.setItem(TOKEN_KEY,token)}catch(x){}$('#hl-pw').value='';setHost(true);toast('Signed in as host')}
+    catch(x){toast(x.status===401?'Wrong password':x.status===429?'Too many attempts. Try again in a few minutes.':'Could not sign in')}
+  });
+  $('#hl-out').addEventListener('click',()=>{token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}setHost(false);toast('Signed out')});
+  $('#h-file').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const r=await fetch('/api/upload',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':f.type||'application/octet-stream'},body:f});
+      if(!r.ok){toast(r.status===415?'Use a PNG, JPEG, GIF or WebP image':r.status===413?'Image is over 5 MB':'Could not upload the image');}
+      else{const j=await r.json();await db.doc('settings/header').set({assetId:j.id});toast('Header image updated')}
+    }catch(x){toast('Could not upload the image')}
+    e.target.value='';
+  });
+  $('#h-rm').addEventListener('click',async()=>{try{await db.doc('settings/header').set({assetId:null});toast('Header image removed')}catch(x){toast('Could not remove it')}});
+}
+
+(async()=>{
+  setTimeout(()=>{if(!(loaded.m&&loaded.p))$('#status').textContent='Can’t reach the data yet. It may take a moment.'},10000);
+  db=makeDb();
+  setHost(await checkAdmin());
+  wireHostUi();
+  db.doc('settings/header').onSnapshot(s=>{const d=s.exists?s.data():null,img=$('#banner');if(d&&/^[0-9a-f]{32}$/.test(d.assetId||'')){img.src='/uploads/'+d.assetId;img.hidden=false}else img.hidden=true},()=>{});
+  db.collection('matches').orderBy('order').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>!m.archived);loaded.m=true;render()},e=>{$('#status').textContent='Couldn’t load matches.'});
+  db.collection('archive').orderBy('archivedAt','desc').onSnapshot(s=>{archive=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection('picks').onSnapshot(s=>{picks=s.docs.map(d=>d.data());loaded.p=true;render()},e=>{$('#status').textContent='Couldn’t load picks.'});
+  db.start();
+})();
+</script>
+</body>
+</html>
